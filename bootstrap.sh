@@ -8,7 +8,7 @@ REPO=$(cd -P "$(dirname "$0")" && pwd -P) || exit 1
 usage() {
     cat <<'USAGE'
 Usage: ./bootstrap.sh [--dry-run | --check] [--interactive | --all | STEP ...]
-No arguments preview --config --zshrc. Explicit steps apply changes by default.
+No arguments preview saved steps (initially --config --zshrc). Explicit steps apply.
 
   --config               Link init.zsh and core modules, including NVM detection
   --zshrc                Add the guarded hook to ~/.zshrc
@@ -18,6 +18,7 @@ No arguments preview --config --zshrc. Explicit steps apply changes by default.
   --autosuggestions      Reuse or download zsh-autosuggestions and link its module
   --syntax-highlighting  Reuse or download zsh-syntax-highlighting and link its module
 
+  --saved                Repeat saved steps, including any selected downloads
   --all                  Select every step, including optional downloads
   --interactive          Prompt for each step, defaulting to no
   --dry-run              Show planned actions without writes or downloads
@@ -28,8 +29,9 @@ USAGE
 
 if [[ $# -eq 0 ]]; then set -- --dry-run; fi
 MODE=apply
-selected=
+SELECTED=
 interactive=no
+repeat_saved=no
 for option in "$@"; do
     case "$option" in
         -h|--help) usage; exit 0 ;;
@@ -40,8 +42,9 @@ for option in "$@"; do
             fi
             if [[ $option == --check ]]; then MODE=check; else MODE=plan; fi ;;
         --interactive) interactive=yes ;;
+        --saved) repeat_saved=yes ;;
         --all|--config|--zshrc|--oh-my-zsh|--nvm|--vscode|--autosuggestions|--syntax-highlighting)
-            selected="$selected ${option#--}" ;;
+            SELECTED="$SELECTED ${option#--}" ;;
         *) printf 'Unknown option: %s\n' "$option" >&2; usage >&2; exit 2 ;;
     esac
 done
@@ -51,7 +54,7 @@ if [[ ${HOME:-} != /* || $HOME == */ || ! -d $HOME || -L $HOME ||
     printf '%s\n' 'Expected an absolute, existing HOME directory without a trailing slash.' >&2
     exit 1
 fi
-for file in lib/{common,backup,symlinks,download}.sh steps/{config,zshrc,oh-my-zsh,nvm,vscode,plugins}.sh; do
+for file in lib/{common,backup,symlinks,download,selection}.sh steps/{config,zshrc,oh-my-zsh,nvm,vscode,plugins}.sh; do
     # shellcheck source=/dev/null
     source "$REPO/$file" || exit 1
 done
@@ -59,26 +62,37 @@ trap cleanup_stage EXIT
 trap_signals
 
 # A fixed order also coalesces duplicate options. Activate the loader last.
-steps=(config oh-my-zsh nvm vscode autosuggestions syntax-highlighting zshrc)
+STEPS=(config oh-my-zsh nvm vscode autosuggestions syntax-highlighting zshrc)
+if [[ $repeat_saved == yes && ( $interactive == yes || -n $SELECTED ) ]]; then
+    fail "Use --saved without other step selectors."
+    exit 2
+fi
 if [[ $interactive == yes ]]; then
-    if [[ -n $selected ]]; then
+    if [[ -n $SELECTED ]]; then
         fail "Use --interactive by itself or with --dry-run or --check."
         exit 2
     fi
     usage
-    for step in "${steps[@]}"; do
+    for step in "${STEPS[@]}"; do
         printf 'Include --%s? [y/N] ' "$step"
         IFS= read -r answer || { fail "Input closed before selection finished."; exit 1; }
-        case "$answer" in y|Y|[Yy][Ee][Ss]) selected="$selected $step" ;; esac
+        case "$answer" in y|Y|[Yy][Ee][Ss]) SELECTED="$SELECTED $step" ;; esac
     done
-    if [[ -z $selected ]]; then log "No steps selected."; exit 0; fi
-elif [[ -z $selected ]]; then
-    selected="config zshrc"
+    if [[ -z $SELECTED ]]; then log "No steps selected."; exit 0; fi
+elif [[ -z $SELECTED ]]; then
+    read_selection || exit 1
+    if [[ $repeat_saved == yes && -z $saved ]]; then
+        fail "No saved steps. Choose steps explicitly first."
+        exit 1
+    fi
+    SELECTED=${saved:-"config zshrc"}
 fi
 
-is_selected() {
-    [[ " $selected " == *" all "* || " $selected " == *" $1 "* ]]
-}
+printf 'Selected steps'
+for step in "${STEPS[@]}"; do
+    if is_selected "$step"; then printf ' --%s' "$step"; fi
+done
+printf '\n'
 
 # Keep individual steps independent, including on managed machines that use
 # a manual hook. Warn once if a selected module would have no loader.
@@ -93,7 +107,7 @@ fi
 
 run_steps() {
     local step result=0
-    for step in "${steps[@]}"; do
+    for step in "${STEPS[@]}"; do
         if is_selected "$step"; then
             if ! "step_${step//-/_}"; then
                 fail "Step --$step failed."
@@ -119,6 +133,10 @@ fi
 
 run_steps || exit 1
 case "$MODE" in
-    apply) log "Done. Open a new Zsh session to load any changes." ;;
+    apply)
+        if ! save_selection; then
+            printf '%s\n' 'Warning: could not save steps. Use explicit flags with --check.' >&2
+        fi
+        log "Done. Open a new Zsh session to load any changes." ;;
     check) log "Selected steps are up to date." ;;
 esac

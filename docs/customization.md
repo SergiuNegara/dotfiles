@@ -97,8 +97,9 @@ prompts, downloads and repeated PATH additions in modules.
 Review changes before updating a linked checkout. When a Git upstream is
 configured, `git pull --ff-only` updates your branch without creating a merge.
 Run the tests and repeat your chosen flags with `--dry-run`, then apply them
-to link any new files. If you move the checkout, rerun all previously chosen
-link steps from its new location. Broken links to removed modules are ignored.
+to link any new files. If you move the checkout, preview
+`./bootstrap.sh --dry-run --saved` from the new location, then run
+`./bootstrap.sh --saved` to recreate the links. Broken links to removed modules are ignored.
 Inspect and remove them individually.
 
 The pinned revisions in `steps/` apply only to fresh installations. Bootstrap

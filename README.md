@@ -11,9 +11,9 @@ Keep this checkout in a permanent user-owned directory. The installer creates
 absolute links to its files. Run these commands from the repository root.
 
 ```sh
-./bootstrap.sh                    # Preview the two core steps
+./bootstrap.sh                    # Preview saved steps or the initial core steps
 ./bootstrap.sh --config --zshrc   # Apply them after reviewing the preview
-./bootstrap.sh --check            # Verify the same two steps
+./bootstrap.sh --check            # Verify all saved steps
 ```
 
 Open a new terminal window. Your existing Oh My Zsh theme, plugins, comments
@@ -30,6 +30,7 @@ before enabling the loader. Skip any download steps you don't need.
 
 | Command | Effect |
 | --- | --- |
+| `./bootstrap.sh --saved` | Apply the saved selection again, for example after moving the checkout. |
 | `./bootstrap.sh --interactive` | Choose each step at a prompt. Enter skips it. |
 | `./bootstrap.sh --vscode` | Enable the bundled VS Code CLI if the app is present. |
 | `./bootstrap.sh --oh-my-zsh` | Reuse or install the framework. Startup file changes require `--zshrc`. |

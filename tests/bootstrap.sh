@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2016 # Quoted code is expanded by the isolated child shells.
 # Offline integration tests. Everything writable lives inside a disposable home.
 set -euo pipefail
 unset CDPATH
@@ -61,7 +62,7 @@ printf '\n\n\n\n\n\n\n' | run --interactive
 [[ -z $(ls -A "$home") ]]
 printf 'y\n\n\n\n\n\n\n' | run --interactive
 config="$home/.config/zsh"
-[[ -L $config/init.zsh && ! -e $home/.zshrc && ! -e $home/.local ]]
+[[ -L $config/init.zsh && ! -e $home/.zshrc && ! -e $home/.local/state/dotfiles/backups ]]
 [[ ! -e $config/modules/60-vscode.zsh && ! -e $config/modules/90-autosuggestions.zsh ]]
 echo 'export DOTFILES_TEST_LOADED=yes' > "$repo/config/zsh/modules/42-added.zsh"
 echo 'export DOTFILES_TEST_LOCAL=yes' > "$repo/config/zsh/modules/43-ignored.local.zsh"
@@ -70,8 +71,36 @@ run --config --config
 run --zshrc --vscode
 run --check --zshrc --config --vscode
 isolated /bin/zsh -dfc 'source "$HOME/.zshrc" && [[ $DOTFILES_TEST_LOADED == yes ]] && whence mkcd' > /dev/null
-[[ ! -e $home/.local ]]
+[[ ! -e $home/.local/state/dotfiles/backups ]]
 echo "Passed previews, interactive choices and a fresh install."
+
+selection="$home/.local/state/dotfiles/selection"
+printf '%s\n' config vscode zshrc | cmp - "$selection"
+cp "$selection" expected
+unlink "$config/modules/60-vscode.zsh"
+reject --check
+run --check --config
+run
+grep -q -- '--vscode' log
+[[ ! -L $config/modules/60-vscode.zsh ]]
+run --saved
+run --check
+reject --saved --all
+reject --saved --interactive
+mkdir "$home/.nvm"
+reject --nvm
+cmp expected "$selection"
+printf '%s\n' 'touch unexpected' > "$selection"
+reject --saved
+reject --check
+[[ ! -e unexpected ]]
+unlink "$selection"
+ln -s "$sandbox/expected" "$selection"
+reject --saved
+run --config 2> error
+grep -q 'could not save' error
+cmp "$selection" expected
+echo "Passed saved selections, incremental installs and safe replay."
 
 # Existing files include an unterminated template, a dangling symlink and a
 # link to a directory. None of the contents behind the links may be changed.
@@ -116,6 +145,8 @@ isolated /bin/zsh -dfc 'source "$HOME/.zshrc" && [[ $loaded_omz == yes && $EDITO
 cp "$home/.zshrc" installed
 run --all
 run --check --all
+run --check
+grep -q -- '--syntax-highlighting' log
 cmp installed "$home/.zshrc"
 set -- "$backup_root"/*
 [[ $# == 1 && -f $1/manifest ]]

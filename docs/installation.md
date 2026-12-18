@@ -121,8 +121,17 @@ at its current revision. A partial installation is left for you to inspect.
 
 ## Command behavior
 
-Without step flags, `--dry-run` and `--check` select `--config --zshrc`.
-No arguments is the same as `--dry-run`. Interactive mode asks about all
+After a successful install, the bootstrap merges the selected step names into
+`~/.local/state/dotfiles/selection`. It treats that file as data. A later
+`--vscode` install keeps previous steps in the list. Remove a step's line
+to stop tracking it. This does not uninstall anything.
+
+Without step flags, `--dry-run` and `--check` use that list, falling back to
+`--config --zshrc` on a fresh machine. No arguments always previews. Run
+`./bootstrap.sh --saved` to apply the saved list, including any download
+steps it contains. Explicit flags select only those steps for the current run.
+When state cannot be saved, the installer warns you to use explicit flags.
+Interactive mode asks about all
 steps before applying any of them. It can be combined with a read-only
 mode. Explicit step flags are coalesced and run in a fixed order with
 `--zshrc` last.
