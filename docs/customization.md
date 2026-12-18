@@ -54,12 +54,11 @@ Use `whence -a git node` to check which executables Zsh finds first.
 
 By default, the shell makes Node available on PATH immediately and loads
 the NVM function on the first `nvm` call. Git hooks, global CLIs and
-`#!/usr/bin/env node` scripts launched from this shell can find Node without
-warming up a wrapper. An independently launched GUI application still uses
+`#!/usr/bin/env node` scripts launched from this shell can find Node immediately. An independently launched GUI application still uses
 its own environment. Standalone pnpm, Yarn and Corepack follow normal PATH
 lookup. Existing shell functions and aliases stay in control.
 
-The module respects an inherited active NVM version, otherwise it follows
+The module keeps an inherited active NVM version. Otherwise it follows
 local default aliases, including NVM's LTS aliases. Numeric defaults match
 whole version components. For example, `22.1` selects the highest installed
 `22.1.x`, and `22.11.1` selects only that patch. A `system` default leaves
@@ -102,9 +101,11 @@ dotfiles_auto_nvm
 - **Project Node selection** activates an already installed version with
   `nvm use` when entering a project with a `.nvmrc` or starting a shell
   there. It reuses that version in subdirectories and requests NVM's
-  default when leaving. A missing version produces a warning. Nothing
-  is automatically installed. Enable only one directory switching hook.
-  This can trigger lazy NVM initialization at startup inside a project.
+  default when leaving. If the requested version is unavailable, the hook
+  warns once per project visit. Leave the project and return to retry,
+  or run `nvm use` manually. Nothing is automatically installed. Enable
+  only one directory switching hook. Starting a shell inside a project
+  with this feature enabled can load NVM at startup.
 
 ## Shared setup
 
@@ -129,8 +130,8 @@ filenames in the C locale. Files run in the current shell.
 | 99 | `syntax-highlighting` | Load the optional plugin last in interactive shells. |
 
 Set framework choices such as `ZSH_THEME` and `plugins` before Oh My Zsh in
-`.zshrc`. Set variables used by earlier modules in `local.early.zsh`. The late local override can change aliases, PATH and preferences
-but cannot retroactively initialize an earlier tool. When Oh My Zsh already
+`.zshrc`. Set variables used by earlier modules in `local.early.zsh`. Use
+`local.zsh` for aliases, PATH and other preferences. When Oh My Zsh already
 loads a plugin, its position is determined by Oh My Zsh.
 
 ## Add a module
@@ -167,9 +168,12 @@ configured, `git pull --ff-only` updates your branch without creating a merge.
 Run the tests and repeat your chosen flags with `--dry-run`, then apply them
 to link any new files. If you move the checkout, preview
 `./bootstrap.sh --dry-run --saved` from the new location, then run
-`./bootstrap.sh --saved` to recreate the links. Broken links to removed modules are ignored.
-Use [the cleanup preview](troubleshooting.md#clean-up-removed-modules) to
-identify obsolete links to this checkout.
+`./bootstrap.sh --saved` to recreate the links.
+
+The [cleanup preview](troubleshooting.md#clean-up-removed-modules) covers links pointing to the **current** checkout. After a move, `--prune`
+leaves broken links to deleted modules at the old location alone. Inspect
+`ls -l "$HOME/.config/zsh/modules"` and unlink an old entry only after
+confirming its target.
 
 The pinned revisions in `steps/` apply only to fresh installations. Bootstrap
 never upgrades or resets an existing tool. Review upstream changes and update

@@ -149,7 +149,7 @@ expect 'relative tool paths ignored' 'suggest highlight' "${calls[*]}"
 ZSH
 
 # All optional shell preferences are dormant until requested in local.zsh.
-mkdir -p "$home/Library/pnpm/bin" project/subdir other
+mkdir -p "$home/Library/pnpm/bin" project/subdir other/subdir
 printf '%s\n' 'v22' > project/.nvmrc
 printf '%s\n' 'missing' > other/.nvmrc
 run_zsh -i <<'ZSH'
@@ -170,7 +170,7 @@ HISTFILE="$HOME/private-history"
 HISTSIZE=80000
 nvm() {
     calls+=("$*")
-    [[ $PWD != "$HOME/other" ]]
+    [[ $PWD != "$HOME/other"* || -e "$HOME/available" ]]
 }
 source "$init" || exit 1
 expect 'history path' "$HOME/private-history" "$HISTFILE"
@@ -187,9 +187,20 @@ cd subdir
 expect 'one switch per project' 'use --silent' "${calls[*]}"
 cd "$HOME"
 expect 'return to default' 'use --silent use --silent default' "${calls[*]}"
+calls=()
 cd other 2> "$HOME/missing-version"
 expect 'missing version warning' yes "$([[ -s $HOME/missing-version ]] && echo yes)"
-expect 'no automatic install' 'use --silent' "$calls[-1]"
+cd subdir 2> "$HOME/duplicate-warning"
+cd .. 2>> "$HOME/duplicate-warning"
+expect 'one attempt per failed project visit' 'use --silent' "${calls[*]}"
+[[ ! -s $HOME/duplicate-warning ]] || exit 1
+cd "$HOME"
+expect 'failed switch leaves current version alone' 'use --silent' "${calls[*]}"
+touch available
+cd other
+expect 'retry when re-entering' 'use --silent use --silent' "${calls[*]}"
+cd "$HOME"
+expect 'success restores default on exit' 'use --silent default' "$calls[-1]"
 ZSH
 
 printf '%s\n' 'Runtime tests passed.'

@@ -114,6 +114,8 @@ modules="$config/modules"
 ln -s "$repo/config/zsh/modules/$stale" "$modules/$stale"
 ln -s "$sandbox/outside/missing" "$modules/46-external.zsh"
 ln -s "$repo/config/zsh/modules/47-test.local.zsh" "$modules/47-test.local.zsh"
+old="$sandbox/old checkout/config/zsh/modules/48-removed.zsh"
+ln -s "$old" "$modules/48-removed.zsh"
 run --dry-run --prune
 grep -q "$stale" log
 [[ -L $modules/$stale ]]
@@ -123,6 +125,7 @@ run --prune
 run --prune
 set -- "$backups"/*
 [[ $# == 3 && -f $modules/20-path.zsh ]]
+[[ $(readlink "$modules/48-removed.zsh") == "$old" ]]
 for snapshot in "$@"; do
     if [[ -L $snapshot/.config/zsh/modules/$stale ]]; then
         run --restore "${snapshot##*/}"

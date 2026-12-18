@@ -17,6 +17,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Ensure ShellCheck is available
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           command -v shellcheck >/dev/null || brew install shellcheck
           shellcheck --version
