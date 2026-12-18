@@ -9,6 +9,11 @@ for file in config/zsh/init.zsh config/zsh/local.zsh.example config/zsh/modules/
     /bin/zsh -dfn "$file"
 done
 echo 'Passed Bash and Zsh syntax checks.'
+if command -v shellcheck >/dev/null 2>&1; then
+    tests/lint.sh
+else
+    echo "ShellCheck unavailable, skipping optional lint."
+fi
 tests/bootstrap.sh
 tests/restore.sh
 tests/download.sh

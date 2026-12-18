@@ -69,4 +69,6 @@ to verify them without writes or downloads.
 Run `./tests/run.sh` from a checkout with Git available. The offline suite
 checks syntax, exercises the installer in temporary homes, restores backups,
 tests pinned checkouts against a local Git repository, and loads the modules
-in isolated Zsh sessions.
+in isolated Zsh sessions. The suite runs ShellCheck when available.
+Run `./tests/lint.sh` to require ShellCheck. The [macOS CI workflow](.github/workflows/test.yml)
+runs both on pull requests and pushes to `main` using a hosted runner.
