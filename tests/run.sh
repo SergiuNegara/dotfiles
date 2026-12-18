@@ -13,3 +13,4 @@ tests/bootstrap.sh
 tests/restore.sh
 tests/download.sh
 tests/runtime.sh
+tests/nvm.sh

@@ -29,6 +29,7 @@ expect() {
 ZSH
 
 run_zsh() {
+    # Deliberately repeat /usr/bin to exercise PATH deduplication.
     env -i HOME="$home" PATH=/usr/bin:/bin:/usr/bin /bin/zsh -df "$@" \
         -c "$(cat "$sandbox/prelude.zsh" -)"
 }
@@ -101,6 +102,8 @@ echo 'trace+=(highlight); calls+=(highlight); _zsh_highlight() { :; }' \
     > "$plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 run_zsh -i <<'ZSH'
+# Use eager mode to observe the position of NVM in the module order.
+DOTFILES_NVM_MODE=eager
 # Test app discovery before any system Homebrew bin directory enters PATH.
 source "$HOME/.config/zsh/modules/60-vscode.zsh" || exit 1
 expect 'Code CLI' "$HOME/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" "$(command -v code)"
