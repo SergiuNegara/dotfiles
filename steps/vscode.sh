@@ -8,5 +8,5 @@ step_vscode() {
     else
         log "VS Code not found. Its module will remain inactive until the app is installed."
     fi
-    link_module 60-vscode.zsh
+    link_optional vscode
 }

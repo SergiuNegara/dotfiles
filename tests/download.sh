@@ -15,11 +15,13 @@ source "$1/lib/common.sh"
 source "$1/lib/download.sh"
 origin=$2
 target="$HOME/path with spaces/tool"
-export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.$origin.insteadOf"
+# Use a file URL so Git runs upload-pack and honors the partial clone filter.
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$origin.insteadOf"
 export GIT_CONFIG_VALUE_0=https://github.com/example/fixture.git
 
-git init -q "$origin"
-for label in pin latest; do
+git init -q -b main "$origin"
+git -C "$origin" config uploadpack.allowFilter true
+for label in baseline pin latest; do
     printf '%s\n' "$label" > "$origin/entry"
     git -C "$origin" add entry
     git -C "$origin" -c user.name=Fixture -c user.email=fixture@example.invalid \
@@ -51,8 +53,14 @@ rmdir "$target"
 install_fixture "$pin" entry > /dev/null
 [[ $(cat "$target/entry") == pin && $(git -C "$target" rev-parse HEAD) == "$pin" ]]
 [[ -z $(find "$HOME" -name '.dotfiles-download.*') ]]
+[[ $(git -C "$target" rev-parse --is-shallow-repository) == false ]]
+[[ $(git -C "$target" config --get remote.origin.partialclonefilter) == blob:none ]]
+# Historical blobs can be fetched on demand without moving the checkout.
+[[ $(git -C "$target" show HEAD^:entry) == baseline ]]
+[[ $(git -C "$target" show origin/main:entry) == latest ]]
+[[ $(cat "$target/entry") == pin ]]
 printf 'locally maintained\n' > "$target/entry"
 install_fixture "$pin" entry > /dev/null
 [[ $(cat "$target/entry") == 'locally maintained' ]]
 TEST
-echo 'Passed offline Git installation, pinned revision, cleanup and reuse.'
+echo 'Passed offline Git installation, pinned checkout, history access, cleanup and reuse.'

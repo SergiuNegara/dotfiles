@@ -40,10 +40,13 @@ install_project() (
     export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false
 
     log "Downloading $project at $revision"
-    git clone --quiet --no-checkout "https://github.com/$project.git" "$stage/repo" || return 1
+    # Keep commit history available for old pins and later fetches. Git only
+    # needs the file contents for the pinned checkout.
+    git clone --quiet --filter=blob:none --no-checkout \
+        "https://github.com/$project.git" "$stage/repo" || return 1
     # A force-pushed branch or moved tag can leave a pin out of the clone.
     if ! git -C "$stage/repo" cat-file -e "$revision^{commit}" 2>/dev/null; then
-        git -C "$stage/repo" fetch --quiet --depth=1 origin "$revision" || return 1
+        git -C "$stage/repo" fetch --quiet origin "$revision" || return 1
     fi
     if ! git -C "$stage/repo" checkout --quiet --detach "$revision" ||
        [[ $(git -C "$stage/repo" rev-parse HEAD) != "$revision" ]] ||

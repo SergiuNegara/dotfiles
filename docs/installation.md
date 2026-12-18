@@ -57,6 +57,11 @@ the approved user startup extension to load it. If startup files are
 centrally managed, leave them unchanged. If you cannot use the hook, the
 linked files have no effect on new shells.
 
+New directories created by the installer are private to your account
+(`umask 077`, normally mode `700`). Existing directory permissions are left
+alone. If a module step would have no loader, the bootstrap warns you and
+leaves `--config` optional.
+
 The installer declines to edit a symlinked startup file or a startup file
 it cannot safely manage. A nonstandard exported `ZDOTDIR` also blocks
 `--zshrc`. If your shell sets `ZDOTDIR` without exporting it, omit
@@ -101,7 +106,9 @@ and then run `./bootstrap.sh --all` to include the core steps and VS Code.
 | zsh-autosuggestions | `~/.local/share/dotfiles/plugins/zsh-autosuggestions` | [v0.7.1](https://github.com/zsh-users/zsh-autosuggestions/commit/e52ee8ca55bcc56a17c828767a3f98f22a68d4eb) |
 | zsh-syntax-highlighting | `~/.local/share/dotfiles/plugins/zsh-syntax-highlighting` | [0.8.0](https://github.com/zsh-users/zsh-syntax-highlighting/commit/db085e4661f6aafd24e5acb5b2e17e4dd5dddf3e) |
 
-New downloads use HTTPS and a private staging directory. The installer checks
+New downloads use HTTPS and a private staging directory. A partial Git
+clone keeps commit history and fetches file contents as needed. Viewing older
+file revisions may require network access. The installer checks
 the commit and required file before moving the checkout into place. It never
 runs the upstream installers. An existing readable installation is reused
 at its current revision. A partial installation is left for you to inspect.

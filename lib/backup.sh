@@ -39,11 +39,7 @@ publish() {
             return 1
         fi
         backup_existing "$target" || return 1
-        if [[ $OSTYPE == darwin* ]]; then
-            mv -fh "$file" "$target" || return 1
-        else
-            mv -fT "$file" "$target" || return 1
-        fi
+        /bin/mv -fh "$file" "$target" || return 1
     else
         mv -n "$file" "$target" && [[ ! -e $file && ! -L $file ]] || return 1
     fi
