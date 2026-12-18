@@ -1,0 +1,67 @@
+# macOS dotfiles
+
+A small Zsh setup for personal and managed Apple Silicon Macs. Choose which
+steps to run. The core setup works offline with the Bash and Zsh that ship
+with macOS. It requires no administrator access, package manager, or changes
+to system settings.
+
+## Start here
+
+Keep this checkout in a permanent user-owned directory. The installer creates
+absolute links to its files. Run these commands from the repository root.
+
+```sh
+./bootstrap.sh                    # Preview the two core steps
+./bootstrap.sh --config --zshrc   # Apply them after reviewing the preview
+./bootstrap.sh --check            # Verify the same two steps
+```
+
+Open a new terminal window. Your existing Oh My Zsh theme, plugins, comments
+and other settings stay in `~/.zshrc`. The installer appends one guarded
+block that sources `~/.config/zsh/init.zsh`. If you already have NVM, the
+core modules detect it without installing Node.
+
+**On a managed Mac**, start with `./bootstrap.sh --dry-run --config`.
+Use `--config` alone if another tool owns your startup file. See the
+[manual hook and managed Mac instructions](docs/installation.md#managed-macs)
+before enabling the loader. Skip any download steps you don't need.
+
+## Choose optional steps
+
+| Command | Effect |
+| --- | --- |
+| `./bootstrap.sh --interactive` | Choose each step at a prompt. Enter skips it. |
+| `./bootstrap.sh --vscode` | Enable the bundled VS Code CLI if the app is present. |
+| `./bootstrap.sh --oh-my-zsh` | Reuse or install the framework. Startup file changes require `--zshrc`. |
+| `./bootstrap.sh --nvm` | Reuse or install NVM. |
+| `./bootstrap.sh --autosuggestions` | Reuse or install the plugin and enable its module. |
+| `./bootstrap.sh --syntax-highlighting` | Reuse or install the plugin and enable its module. |
+| `./bootstrap.sh --dry-run --all` | Preview every step, including downloads. |
+| `./bootstrap.sh --help` | List flags and defaults. |
+
+**Explicit step flags apply changes.** Use `--dry-run` with any selection
+to preview it. Only the framework, NVM and plugin steps can download code.
+`--all` selects all of them. Use `--check` with the same flags you installed
+to verify them without writes or downloads.
+
+## How the files fit together
+
+- `bootstrap.sh` selects and validates steps. `lib/` handles file operations
+  and Git downloads. `steps/` contains each installer.
+- `config/zsh/init.zsh` loads linked modules in filename order, then your
+  local overrides, then the late modules for interactive plugins.
+- `~/.config/zsh/local.zsh` belongs to the machine. The installer never
+  replaces it. A [commented example](config/zsh/local.zsh.example) is included.
+- Replacements are backed up under `~/.local/state/dotfiles/backups/`.
+  A clean rerun creates no backup.
+
+## Guides and tests
+
+- [Installation, existing shells and optional dependencies](docs/installation.md)
+- [Custom modules, overrides and updates](docs/customization.md)
+- [Troubleshooting, rollback and removal](docs/troubleshooting.md)
+
+Run `./tests/run.sh` from a checkout with Git available. The offline suite
+checks syntax, exercises the installer in temporary homes, restores backups,
+tests pinned checkouts against a local Git repository, and loads the modules
+in isolated Zsh sessions.

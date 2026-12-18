@@ -1,0 +1,86 @@
+# Customization
+
+## One Mac
+
+After `--config`, create a private override only if you don't already have one.
+
+```sh
+cp -n config/zsh/local.zsh.example "$HOME/.config/zsh/local.zsh"
+```
+
+Edit `~/.config/zsh/local.zsh` in your preferred editor. For example, to use
+a different editor and put a private tools directory first, use the following.
+
+```zsh
+export EDITOR=nano
+export VISUAL="$EDITOR"
+if [[ -d "$HOME/bin" ]]; then
+    path=("$HOME/bin" "${path[@]}")
+fi
+```
+
+This file is outside the checkout. Git also ignores `local.zsh`,
+`*.local.zsh` and common local environment files. Keep credentials and
+private machine details out of the repository, examples and tests.
+
+## Shared setup
+
+The shell sources `~/.config/zsh/init.zsh` once from `~/.zshrc`. The loader
+discovers readable files named `NN-name.zsh` in `~/.config/zsh/modules/`,
+where `NN` is exactly two digits. Within each group it sorts the complete
+filenames in the C locale. Files run in the current shell.
+
+| Order | Module or file | Default behavior |
+| --- | --- | --- |
+| 10 | `environment` | Default `EDITOR` to `vi` and `VISUAL` to the editor when unset or empty. |
+| 20 | `path` | Deduplicate PATH, keeping first occurrences. Append existing `~/.local/bin` and Apple Silicon Homebrew bin and sbin directories. |
+| 30 | `aliases` | Add `ll` for `ls -lah` when the name is free. |
+| 40 | `functions` | Add `mkcd DIRECTORY` to create and enter a directory when the name is free. |
+| 50 | `nvm` | Source an existing `nvm.sh` using standard initialization if `nvm` is unavailable. |
+| 60 | `vscode` | Discover the CLI when enabled. |
+| After 00–89 | `local.zsh` | Apply machine overrides, if present. |
+| 90 | `autosuggestions` | Load the optional plugin in interactive shells. |
+| 99 | `syntax-highlighting` | Load the optional plugin last in interactive shells. |
+
+Set framework choices such as `ZSH_THEME` and `plugins` before Oh My Zsh in
+`.zshrc`. Set variables used by earlier modules, such as `NVM_DIR`, before
+the loader. The late local override can change aliases, PATH and preferences
+but cannot retroactively initialize an earlier tool. When Oh My Zsh already
+loads a plugin, its position is determined by Oh My Zsh.
+
+## Add a module
+
+For example, create `config/zsh/modules/45-projects.zsh` in this checkout.
+
+```zsh
+if [[ -d "$HOME/projects" ]]; then
+    export PROJECTS_DIR="$HOME/projects"
+fi
+```
+
+1. Choose a unique descriptive name. Use `00` through `89` for ordinary modules.
+   Reserve late numbers for interactive plugins and keep syntax highlighting
+   last, as recommended by
+   [the plugin authors](https://github.com/zsh-users/zsh-syntax-highlighting#why-must-zsh-syntax-highlightingzsh-be-sourced-at-the-end-of-the-zshrc-file).
+2. Run `./tests/run.sh` and review `./bootstrap.sh --dry-run --config`.
+3. Run `./bootstrap.sh --config` to create the link. Open a new shell.
+   Existing links reflect edits at the next startup without another install.
+
+Only put trusted code in these locations. Existing numbered files in the
+home module directory also run. Guard optional commands and avoid interactive
+prompts, downloads and repeated PATH additions in modules.
+
+## Update a checkout
+
+Review changes before updating a linked checkout. When a Git upstream is
+configured, `git pull --ff-only` updates your branch without creating a merge.
+Run the tests and repeat your chosen flags with `--dry-run`, then apply them
+to link any new files. If you move the checkout, rerun all previously chosen
+link steps from its new location. Broken links to removed modules are ignored.
+Inspect and remove them individually.
+
+The pinned revisions in `steps/` apply only to fresh installations. Bootstrap
+never upgrades or resets an existing tool. Review upstream changes and update
+tools separately using the method that owns each installation. To change a pin
+for future installs, update the full commit ID in the step, its upstream link
+and the [installation table](installation.md#optional-dependencies) together.
