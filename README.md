@@ -19,8 +19,8 @@ absolute links to its files. Run these commands from the repository root.
 Open a new terminal window. Your existing Oh My Zsh theme, plugins, comments
 and other settings stay in `~/.zshrc`. The installer appends one guarded
 block that sources `~/.config/zsh/init.zsh`. If you already have NVM, the
-core modules [load it on first use](docs/customization.md#node-startup)
-without installing Node.
+core modules [put Node on PATH](docs/customization.md#node-startup) so Git
+hooks and scripts work immediately, usually without loading NVM until needed.
 
 **On a managed Mac**, start with `./bootstrap.sh --dry-run --config`.
 Use `--config` alone if another tool owns your startup file. See the

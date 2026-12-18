@@ -47,18 +47,23 @@ Use `whence -a git node` to check which executables Zsh finds first.
 
 ## Node startup
 
-The default is lazy NVM initialization. If NVM is installed but not yet
-loaded, the first direct call to `nvm`, `node`, `npm`, `npx`, `corepack`,
-`pnpm` or `yarn` loads NVM with its usual version selection. Existing
-functions and aliases take precedence. No tool or Node version is downloaded
-by this module. Oh My Zsh integrations that already load NVM keep control.
+By default, the shell makes Node available on PATH immediately and loads
+the NVM function on the first `nvm` call. Git hooks, global CLIs and
+`#!/usr/bin/env node` scripts launched from this shell can find Node without
+warming up a wrapper. An independently launched GUI application still uses
+its own environment. Standalone pnpm, Yarn and Corepack follow normal PATH
+lookup. Existing shell functions and aliases stay in control.
 
-Before first use, `command -v` may report a shell function even if the tool
-is missing. Scripts using `#!/usr/bin/env node`, editor subprocesses and
-other global Node commands rely on an executable in PATH. They cannot
-trigger a Zsh function. Commands run inside a subshell initialize only that
-subshell. To make the selected Node available immediately, set the following
-in your own `.zshrc` **before** the loader block.
+The module respects an inherited active NVM version, otherwise it follows
+local default aliases, including NVM's LTS aliases. Numeric defaults match
+whole version components. For example, `22.1` selects the highest installed
+`22.1.x`, and `22.11.1` selects only that patch. A `system` default leaves
+PATH unchanged. If the default is absent, unsupported or unavailable, the
+module runs NVM's normal initialization instead of guessing another version.
+This fallback can take longer. The module does not install Node.
+
+To always load the full NVM shell integration immediately, set the following
+before the loader in `.zshrc`.
 
 ```zsh
 DOTFILES_NVM_MODE=eager
@@ -108,7 +113,7 @@ filenames in the C locale. Files run in the current shell.
 | 20 | `path` | Deduplicate PATH, keeping first occurrences. Append existing `~/.local/bin` and Apple Silicon Homebrew bin and sbin directories. |
 | 30 | `aliases` | Add `ll` for `ls -lah` when the name is free. |
 | 40 | `functions` | Add `mkcd DIRECTORY` to create and enter a directory when the name is free. |
-| 50 | `nvm` | Load an existing `nvm.sh` on first use unless eager mode is selected. |
+| 50 | `nvm` | Expose Node on PATH and defer NVM when the default resolves locally. |
 | 60 | `vscode` | Discover the CLI when enabled. |
 | 70 | `preferences` | Define the history, completion and pnpm helpers. |
 | 80 | `project-node` | Define the opt-in project version hook. |
