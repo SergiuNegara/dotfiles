@@ -57,6 +57,14 @@ DOTFILES_NVM_MODE=eager
 source "$MODULE"
 [[ $(<"$HOME/count") == loaded && ${+functions[node]} == 0 ]] || exit 1
 ZSH
+mkdir "$home/relative"
+echo 'exit 55' > "$home/relative/nvm.sh"
+run_zsh <<'ZSH'
+source "$MODULE"
+cd "$HOME"
+NVM_DIR=relative
+if nvm current; then exit 1; fi
+ZSH
 echo 'return 16' > "$nvm/nvm.sh"
 run_zsh <<'ZSH'
 source "$MODULE"

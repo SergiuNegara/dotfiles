@@ -20,6 +20,8 @@ function _dotfiles_load_nvm {
     fi
   done
   unfunction _dotfiles_load_nvm
+  # A hook may have changed NVM_DIR since startup. Never source a relative path.
+  [[ ${NVM_DIR:-} == /* && -f $NVM_DIR/nvm.sh && -r $NVM_DIR/nvm.sh ]] || return 1
   source "$NVM_DIR/nvm.sh" || return 1
   (( ${+functions[nvm]} ))
 }
