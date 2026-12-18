@@ -144,4 +144,48 @@ source "$init" || exit 1
 expect 'relative tool paths ignored' 'suggest highlight' "${calls[*]}"
 ZSH
 
+# All optional shell preferences are dormant until requested in local.zsh.
+mkdir -p "$home/Library/pnpm/bin" project/subdir other
+printf '%s\n' 'v22' > project/.nvmrc
+printf '%s\n' 'missing' > other/.nvmrc
+run_zsh -i <<'ZSH'
+source "$init" || exit 1
+expect 'pnpm off' 0 "${+PNPM_HOME}"
+expect 'automatic switching off' 0 "${+_dotfiles_project}"
+expect 'history sharing off' off "$options[sharehistory]"
+ZSH
+
+cat >> "$config/local.zsh" <<'ZSH'
+dotfiles_history
+dotfiles_completion
+dotfiles_pnpm
+dotfiles_auto_nvm
+ZSH
+run_zsh -i <<'ZSH'
+HISTFILE="$HOME/private-history"
+HISTSIZE=80000
+nvm() {
+    calls+=("$*")
+    [[ $PWD != "$HOME/other" ]]
+}
+source "$init" || exit 1
+expect 'history path' "$HOME/private-history" "$HISTFILE"
+expect 'history size' 80000 "$HISTSIZE"
+expect 'history sharing' on "$options[sharehistory]"
+expect 'completion initialized' 1 "${+functions[compdef]}"
+expect 'pnpm home' "$HOME/Library/pnpm" "$PNPM_HOME"
+expect 'pnpm bin' "$PNPM_HOME/bin" "${path[(re)$PNPM_HOME/bin]}"
+compinit() { exit 55; }
+source "$init" || exit 1
+calls=()
+cd project
+cd subdir
+expect 'one switch per project' 'use --silent' "${calls[*]}"
+cd "$HOME"
+expect 'return to default' 'use --silent use --silent default' "${calls[*]}"
+cd other 2> "$HOME/missing-version"
+expect 'missing version warning' yes "$([[ -s $HOME/missing-version ]] && echo yes)"
+expect 'no automatic install' 'use --silent' "$calls[-1]"
+ZSH
+
 printf '%s\n' 'Runtime tests passed.'

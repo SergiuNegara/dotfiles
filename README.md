@@ -45,8 +45,8 @@ before enabling the loader. Skip any download steps you don't need.
 
 **Explicit step flags apply changes.** Use `--dry-run` with any selection
 to preview it. Only the framework, NVM and plugin steps can download code.
-`--all` selects all of them. Use `--check` with the same flags you installed
-to verify them without writes or downloads.
+`--all` selects all of them. Use `--check` to verify all saved steps or
+supply explicit flags for a narrower check. Neither mode writes or downloads.
 
 ## How the files fit together
 
@@ -57,6 +57,8 @@ to verify them without writes or downloads.
 - `~/.config/zsh/local.zsh` belongs to the machine. The installer never
   replaces it. See the [commented example](config/zsh/local.zsh.example) and
   [PATH precedence options](docs/customization.md#path-precedence).
+  [History, completion, pnpm and project Node switching](docs/customization.md#optional-shell-features)
+  can be enabled independently.
 - Replacements are backed up under `~/.local/state/dotfiles/backups/`.
   A clean rerun creates no backup.
 

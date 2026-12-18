@@ -4,6 +4,12 @@
 # By default, append missing tool directories. Uncomment to prefer local tools.
 # dotfiles_path prepend
 #
+# Optional shell features. Uncomment only the ones you want on this Mac.
+# dotfiles_history      # Save and share command history between sessions
+# dotfiles_completion   # Initialize completion if the framework hasn't
+# dotfiles_pnpm         # Append existing PNPM_HOME and bin directories
+# dotfiles_auto_nvm     # Switch installed Node versions using .nvmrc
+#
 # export EDITOR='nano'
 # export VISUAL="$EDITOR"
 # alias ll='ls -lh'

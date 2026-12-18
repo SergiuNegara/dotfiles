@@ -64,6 +64,37 @@ in your own `.zshrc` **before** the loader block.
 DOTFILES_NVM_MODE=eager
 ```
 
+## Optional shell features
+
+Run `./bootstrap.sh --config` to link new modules after updating an older
+checkout. Pick individual lines from this example for `~/.config/zsh/local.zsh`.
+All four features are off until you enable them.
+
+```zsh
+dotfiles_history
+dotfiles_completion
+dotfiles_pnpm
+dotfiles_auto_nvm
+```
+
+- **History** shares history between interactive shells, ignores repeated
+  entries and commands starting with a space, and sets the history limits
+  to at least 50,000 entries. It honors an existing history path or uses
+  `~/.zsh_history`. Leave this disabled if sharing or retaining commands
+  is unsuitable on the machine.
+- **Completion** runs Zsh's `compinit` only if the framework has not
+  provided `compdef`. Its ordinary permission checks remain enabled.
+- **pnpm** appends an existing `PNPM_HOME` and its
+  [global bin directory](https://pnpm.io/cli/setup) when present. The
+  default location is `~/Library/pnpm`. The helper does not run a package
+  installer or modify Corepack shims.
+- **Project Node selection** activates an already installed version with
+  `nvm use` when entering a project with a `.nvmrc` or starting a shell
+  there. It reuses that version in subdirectories and requests NVM's
+  default when leaving. A missing version produces a warning. Nothing
+  is automatically installed. Enable only one directory switching hook.
+  This can trigger lazy NVM initialization at startup inside a project.
+
 ## Shared setup
 
 The shell sources `~/.config/zsh/init.zsh` once from `~/.zshrc`. The loader
@@ -79,6 +110,8 @@ filenames in the C locale. Files run in the current shell.
 | 40 | `functions` | Add `mkcd DIRECTORY` to create and enter a directory when the name is free. |
 | 50 | `nvm` | Load an existing `nvm.sh` on first use unless eager mode is selected. |
 | 60 | `vscode` | Discover the CLI when enabled. |
+| 70 | `preferences` | Define the history, completion and pnpm helpers. |
+| 80 | `project-node` | Define the opt-in project version hook. |
 | After 00–89 | `local.zsh` | Apply machine overrides, if present. |
 | 90 | `autosuggestions` | Load the optional plugin in interactive shells. |
 | 99 | `syntax-highlighting` | Load the optional plugin last in interactive shells. |
@@ -106,6 +139,11 @@ fi
 2. Run `./tests/run.sh` and review `./bootstrap.sh --dry-run --config`.
 3. Run `./bootstrap.sh --config` to create the link. Open a new shell.
    Existing links reflect edits at the next startup without another install.
+
+For an opt-in module with its own installer step, register its filename once
+in `OPTIONAL_MODULES` in `steps/config.sh`. Use `NN-step-name.zsh` and call
+`link_optional step-name` from its step. This keeps the module out of the
+core install without requiring changes to the loader.
 
 Only put trusted code in these locations. Existing numbered files in the
 home module directory also run. Guard optional commands and avoid interactive
