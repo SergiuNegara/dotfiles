@@ -28,6 +28,25 @@ reject() {
     if run "$@" 2> "$sandbox/error"; then die "accepted $*"; fi
 }
 
+# Bound CPU time so a regression in either parent walk cannot hang the suite.
+for bad in "$sandbox/missing/child" relative "" "$home/../escape" /; do
+    status=0
+    isolated /bin/bash -c 'ulimit -t 2; source "$1/lib/common.sh"; check_writable "$2"' \
+        bash "$repo" "$bad" 2> error || status=$?
+    [[ $status == 1 ]] || die "unexpected check_writable status $status"
+done
+for signal in INT TERM HUP; do
+    status=0
+    isolated /bin/bash -c 'source "$1/lib/common.sh"; trap_signals; kill -s "$2" "$$"' \
+        bash "$repo" "$signal" || status=$?
+    case "$signal-$status" in INT-130|TERM-143|HUP-129) ;; *) die "$signal returned $status" ;; esac
+done
+run --dry-run --vscode 2> error
+grep -q 'run --config' error
+run --dry-run --config --vscode 2> error
+[[ ! -s error ]]
+echo "Passed directory guards, signal handling and loader warnings."
+
 # Neither preview nor check may create state. An invalid option must stop
 # parsing before the first selected step runs.
 run

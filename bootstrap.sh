@@ -52,10 +52,11 @@ if [[ ${HOME:-} != /* || $HOME == */ || ! -d $HOME || -L $HOME ||
     exit 1
 fi
 for file in lib/{common,backup,symlinks,download}.sh steps/{config,zshrc,oh-my-zsh,nvm,vscode,plugins}.sh; do
+    # shellcheck source=/dev/null
     source "$REPO/$file" || exit 1
 done
 trap cleanup_stage EXIT
-trap 'exit 1' HUP INT TERM
+trap_signals
 
 # A fixed order also coalesces duplicate options. Activate the loader last.
 steps=(config oh-my-zsh nvm vscode autosuggestions syntax-highlighting zshrc)
@@ -75,10 +76,25 @@ elif [[ -z $selected ]]; then
     selected="config zshrc"
 fi
 
+is_selected() {
+    [[ " $selected " == *" all "* || " $selected " == *" $1 "* ]]
+}
+
+# Keep individual steps independent, including on managed machines that use
+# a manual hook. Warn once if a selected module would have no loader.
+if ! is_selected config && [[ ! -r $HOME/.config/zsh/init.zsh ]]; then
+    for step in zshrc nvm vscode autosuggestions syntax-highlighting; do
+        if is_selected "$step"; then
+            printf '%s\n' 'Warning: run --config to link the missing Zsh loader and core modules.' >&2
+            break
+        fi
+    done
+fi
+
 run_steps() {
     local step result=0
     for step in "${steps[@]}"; do
-        if [[ " $selected " == *" all "* || " $selected " == *" $step "* ]]; then
+        if is_selected "$step"; then
             if ! "step_${step//-/_}"; then
                 fail "Step --$step failed."
                 result=1

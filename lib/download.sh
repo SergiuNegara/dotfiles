@@ -34,7 +34,7 @@ install_project() (
     # out of the runtime search path. The cleanup trap is local to this subshell.
     stage=$(mktemp -d "$parent/.dotfiles-download.XXXXXXXX") || return 1
     trap 'rm -rf -- "$stage"' EXIT
-    trap 'exit 1' HUP INT TERM
+    trap_signals
     # Prevent an inherited Git environment from redirecting the checkout.
     unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
     export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false
