@@ -45,6 +45,42 @@ mkcd 'nested dir/subdir' || exit 1
 expect 'mkcd' "$HOME/nested dir/subdir" "$PWD"
 ZSH
 
+# Simulate the same tool in an inherited directory and the user's bin.
+mkdir -p "$home/.local/bin" "$home/inherited" "$home/active node/bin"
+for dir in "$home/inherited" "$home/.local/bin" "$home/active node/bin"; do
+    touch "$dir/path-probe"
+    chmod +x "$dir/path-probe"
+done
+
+run_zsh <<'ZSH'
+path=("$HOME/inherited" "${path[@]}")
+source "$init" || exit 1
+expect 'append keeps inherited tool' "$HOME/inherited/path-probe" "$(whence -p path-probe)"
+expect 'append keeps existing order' "$HOME/inherited:/usr/bin:/bin:$HOME/.local/bin" "${(j.:.)path[1,4]}"
+ZSH
+
+echo 'dotfiles_path prepend' > "$config/local.zsh"
+run_zsh <<'ZSH'
+path=("$HOME/inherited" "${path[@]}" "$HOME/.local/bin")
+export NVM_BIN="$HOME/active node/bin"
+source "$init" || exit 1
+expect 'prepend prefers local tool' "$HOME/.local/bin/path-probe" "$(whence -p path-probe)"
+expected=("$HOME/.local/bin")
+for dir in /opt/homebrew/bin /opt/homebrew/sbin; do
+    [[ -d $dir ]] && expected+=("$dir")
+done
+expected+=("$HOME/inherited" /usr/bin /bin)
+expect 'prepend order and deduplication' "${(j.:.)expected}" "${(j.:.)path[1,$#expected]}"
+first_path=$PATH
+source "$init" || exit 1
+expect 'stable prepend' "$first_path" "$PATH"
+# An active NVM takes precedence. A stale NVM_BIN alone must not add it.
+path=("$NVM_BIN" "${path[@]}")
+source "$init" || exit 1
+expect 'active NVM first' "$NVM_BIN/path-probe" "$(whence -p path-probe)"
+expect 'local bin follows NVM' "$HOME/.local/bin" "$path[2]"
+ZSH
+
 # Numbered files can be added without changing init.zsh.
 echo 'trace+=(second)' > "$modules/03-b.zsh"
 echo 'trace+=(first)' > "$modules/03-a.zsh"

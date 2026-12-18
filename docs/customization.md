@@ -23,6 +23,28 @@ This file is outside the checkout. Git also ignores `local.zsh`,
 `*.local.zsh` and common local environment files. Keep credentials and
 private machine details out of the repository, examples and tests.
 
+## PATH precedence
+
+The default, `append`, keeps the inherited order and adds any missing tool
+directories at the end. This preserves command choices made by an existing
+shell setup or a managed Mac.
+
+To prefer local tools, add this line to `~/.config/zsh/local.zsh` and open a
+new terminal window.
+
+```zsh
+dotfiles_path prepend
+```
+
+This puts `~/.local/bin`, `/opt/homebrew/bin` and `/opt/homebrew/sbin` first,
+in that order. Only existing directories are included. An active NVM bin
+directory already on PATH stays ahead of these tools so the selected Node
+version wins. Repeated loads keep one copy of each directory.
+
+To return to the default, remove the line or use `dotfiles_path append` in
+a fresh session. Append mode leaves directories already on PATH in place.
+Use `whence -a git node` to check which executables Zsh finds first.
+
 ## Shared setup
 
 The shell sources `~/.config/zsh/init.zsh` once from `~/.zshrc`. The loader

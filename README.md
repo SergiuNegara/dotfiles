@@ -51,7 +51,8 @@ to verify them without writes or downloads.
 - `config/zsh/init.zsh` loads linked modules in filename order, then your
   local overrides, then the late modules for interactive plugins.
 - `~/.config/zsh/local.zsh` belongs to the machine. The installer never
-  replaces it. A [commented example](config/zsh/local.zsh.example) is included.
+  replaces it. See the [commented example](config/zsh/local.zsh.example) and
+  [PATH precedence options](docs/customization.md#path-precedence).
 - Replacements are backed up under `~/.local/state/dotfiles/backups/`.
   A clean rerun creates no backup.
 
