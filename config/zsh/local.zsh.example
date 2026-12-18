@@ -1,0 +1,6 @@
+# Copy to ~/.config/zsh/local.zsh to override shared settings on this Mac.
+# This file runs after modules 00–89 and before modules 90–99.
+# export EDITOR='nano'
+# export VISUAL="$EDITOR"
+# alias ll='ls -lh'
+# [[ -d "$HOME/bin" ]] && path=("$HOME/bin" "${path[@]}")

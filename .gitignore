@@ -1,0 +1,13 @@
+# Machine-specific configuration
+local.zsh
+*.local.zsh
+.env
+.env.*
+!.env.example
+
+# Shell state, editor backups, and Finder metadata
+.zcompdump*
+*.zwc
+*.swp
+*~
+.DS_Store
