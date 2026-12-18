@@ -26,11 +26,7 @@ link_config() {
         return 1
     fi
     if [[ $MODE != apply ]]; then
-        if [[ -e $target || -L $target ]]; then
-            missing "back up and relink $target"
-        else
-            missing "link $target"
-        fi
+        plan_file "$target" relink link
         return
     fi
 

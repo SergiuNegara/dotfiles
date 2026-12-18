@@ -14,7 +14,9 @@ ZSH
 # theme, plugins and update preferences.
 new_zshrc() {
     cat <<'ZSH'
-if [[ -r ${ZSH:-$HOME/.oh-my-zsh}/oh-my-zsh.sh ]]; then
+if [[ ${ZSH:-$HOME/.oh-my-zsh} == /* &&
+      -f ${ZSH:-$HOME/.oh-my-zsh}/oh-my-zsh.sh &&
+      -r ${ZSH:-$HOME/.oh-my-zsh}/oh-my-zsh.sh ]]; then
     export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
     ZSH_THEME="robbyrussell"
     plugins=(git)
@@ -41,7 +43,7 @@ hook_state() {
 }
 
 step_zshrc() {
-    local rc="$HOME/.zshrc" action="create"
+    local rc="$HOME/.zshrc"
     if [[ ${ZDOTDIR:-$HOME} != "$HOME" || -L $rc ||
           ( -e $rc && ( ! -f $rc || ! -O $rc || ! -r $rc ) ) ]]; then
         fail "Custom ZDOTDIR, symlink or unmanaged .zshrc. See docs/installation.md for the manual hook."
@@ -50,7 +52,7 @@ step_zshrc() {
     if [[ -f $rc ]]; then
         case "$(hook_state "$rc")" in
             present) log "Hook already present in $rc"; return 0 ;;
-            absent) action="back up and append the hook to" ;;
+            absent) ;;
             *) fail "Review the existing hook in $rc. No changes made to this file."; return 1 ;;
         esac
         if [[ ! -w $rc ]]; then
@@ -59,7 +61,11 @@ step_zshrc() {
         fi
     fi
     if [[ $MODE != apply ]]; then
-        missing "$action $rc"
+        if [[ -f $rc ]] && ! /bin/zsh -dfn "$rc" 2>/dev/null; then
+            fail "Zsh could not parse $rc. See docs/installation.md for the manual hook."
+            return 1
+        fi
+        plan_file "$rc" "append the hook to" create
         return
     fi
 

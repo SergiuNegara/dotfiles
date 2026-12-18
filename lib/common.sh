@@ -1,6 +1,5 @@
 # shellcheck shell=bash
 log()  { printf '%s\n' "$*"; }
-warn() { printf 'Warning: %s\n' "$*" >&2; }
 fail() { printf 'Error: %s\n' "$*" >&2; return 1; }
 
 missing() {
@@ -27,7 +26,17 @@ ensure_dir() {
         fi
         parent=${parent%/*}
     done
-    if [[ $MODE == apply && ! -d $dir ]]; then
-        mkdir -p "$dir" || return 1
+    if [[ ! -d $dir ]]; then
+        check_writable "$dir" || return 1
+        if [[ $MODE == apply ]]; then mkdir -p "$dir" || return 1; fi
+    fi
+}
+
+check_writable() {
+    local dir=$1
+    while [[ ! -d $dir && $dir != "$HOME" ]]; do dir=${dir%/*}; done
+    if [[ ! -w $dir || ! -x $dir ]]; then
+        fail "Cannot write to $dir"
+        return 1
     fi
 }

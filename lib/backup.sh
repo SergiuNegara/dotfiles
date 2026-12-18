@@ -2,6 +2,18 @@
 BACKUP_DIR=
 BACKUP_ROOT="$HOME/.local/state/dotfiles/backups"
 
+# Validate the destination and the backup path during preflight too.
+plan_file() {
+    local target=$1
+    check_writable "${target%/*}" || return 1
+    if [[ -e $target || -L $target ]]; then
+        ensure_dir "$BACKUP_ROOT" && check_writable "$BACKUP_ROOT" || return 1
+        missing "back up and $2 $target"
+    else
+        missing "$3 $target"
+    fi
+}
+
 # Create one private snapshot per run, only when replacing an existing entry.
 backup_existing() {
     local target=$1 relative=${1#"$HOME/"}

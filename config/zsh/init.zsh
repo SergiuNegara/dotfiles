@@ -22,6 +22,7 @@ _dotfiles_load_plugin() {
   for root in "${ZSH_CUSTOM:-${ZSH:-$HOME/.oh-my-zsh}/custom}/plugins" \
               "$HOME/.local/share/dotfiles/plugins" \
               /opt/homebrew/share /usr/local/share; do
+    [[ $root == /* ]] || continue
     file="$root/$1/$1.zsh"
     if [[ -f $file && -r $file ]]; then
       source "$file"
