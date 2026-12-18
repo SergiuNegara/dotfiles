@@ -48,7 +48,8 @@ install_project() (
     if ! git -C "$stage/repo" cat-file -e "$revision^{commit}" 2>/dev/null; then
         git -C "$stage/repo" fetch --quiet origin "$revision" || return 1
     fi
-    if ! git -C "$stage/repo" checkout --quiet --detach "$revision" ||
+    # Checkout's --quiet does not reach the separate fetch for missing blobs.
+    if ! git -C "$stage/repo" -c promisor.quiet=true checkout --quiet --detach "$revision" ||
        [[ $(git -C "$stage/repo" rev-parse HEAD) != "$revision" ]] ||
        [[ ! -f $stage/repo/$entry || ! -r $stage/repo/$entry ]]; then
         fail "Could not prepare the pinned revision of $project"

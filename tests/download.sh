@@ -55,9 +55,10 @@ install_fixture "$pin" entry > /dev/null
 [[ -z $(find "$HOME" -name '.dotfiles-download.*') ]]
 [[ $(git -C "$target" rev-parse --is-shallow-repository) == false ]]
 [[ $(git -C "$target" config --get remote.origin.partialclonefilter) == blob:none ]]
-# Historical blobs can be fetched on demand without moving the checkout.
-[[ $(git -C "$target" show HEAD^:entry) == baseline ]]
-[[ $(git -C "$target" show origin/main:entry) == latest ]]
+# Each history lookup triggers its own fetch. Keep the setting command-local.
+[[ -z $(git -C "$target" config --local --get promisor.quiet) ]]
+[[ $(git -C "$target" -c promisor.quiet=true show HEAD^:entry) == baseline ]]
+[[ $(git -C "$target" -c promisor.quiet=true show origin/main:entry) == latest ]]
 [[ $(cat "$target/entry") == pin ]]
 printf 'locally maintained\n' > "$target/entry"
 install_fixture "$pin" entry > /dev/null
