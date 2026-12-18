@@ -44,39 +44,34 @@ one per line. A link is backed up as a link. An existing `.zshrc` backup can
 contain private settings, so keep backups local. New files and unchanged
 files have no backup entry.
 
-1. Find the run you want. Read its manifest and inspect the current files.
-   Substitute the actual directory name for `RUN_DIRECTORY`.
+Find the run you want. Replace `RUN_DIRECTORY` with its basename, for
+example `20260101_123456.abcdefgh`. Review the manifest and preview first.
 
-   ```sh
-   ls -lt "$HOME/.local/state/dotfiles/backups"
-   backup="$HOME/.local/state/dotfiles/backups/RUN_DIRECTORY"
-   cat "$backup/manifest"
-   ```
+```sh
+ls -lt "$HOME/.local/state/dotfiles/backups"
+run=RUN_DIRECTORY
+cat "$HOME/.local/state/dotfiles/backups/$run/manifest"
+./bootstrap.sh --dry-run --restore "$run"
+./bootstrap.sh --restore "$run"
+```
 
-2. To restore an entry, preserve the current version first. This macOS
-   example restores `.zshrc`. For another entry, set `entry` to its exact
-   relative path from the manifest. Run it only after checking that the
-   parent is still your own directory. The commands stop if the saved
-   version is missing or the holding path is taken.
+Restore validates every path before writing. It restores the entire recorded
+file or symlink, including any original startup file. Changes made after that
+snapshot are displaced. Each replaced entry is saved in a **new** run, so
+you can reverse those replacements with another restore. Repeating a restore
+skips matching contents. New files absent from the old manifest, installed
+dependencies, the saved step selection and local overrides are left alone.
 
-   ```sh
-   entry=.zshrc
-   current="$HOME/$entry"
-   saved="$backup/$entry"
-   held="$current.before-restore"
-   if { [ -f "$saved" ] || [ -L "$saved" ]; } &&
-      [ ! -e "$held" ] && [ ! -L "$held" ] &&
-      { [ -f "$current" ] || [ -L "$current" ]; }; then
-       mv -n "$current" "$held" &&
-       [ ! -e "$current" ] && [ ! -L "$current" ] &&
-       cp -pPR "$saved" "$current"
-   fi
-   ```
+If you want to retain newer edits to `.zshrc`, remove only the marked
+hook in your editor instead of restoring the whole startup file.
 
-3. Inspect the result before opening a new terminal. Your prior version is
-   still beside the restored file with the `.before-restore` suffix. If you
-   changed the startup file since installing, consider removing only the
-   marked block in an editor to retain those newer edits.
+### Clean up removed modules
+
+Run `./bootstrap.sh --dry-run --prune` to review broken numbered links
+that point to the matching deleted file in **this checkout**. Apply with
+`./bootstrap.sh --prune`. The installer saves the links before unlinking
+them. It ignores live links, local overrides and links to other checkouts.
+Recovery operations never trigger download or install steps.
 
 ## Remove or disable components
 

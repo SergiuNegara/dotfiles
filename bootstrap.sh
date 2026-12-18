@@ -7,7 +7,8 @@ REPO=$(cd -P "$(dirname "$0")" && pwd -P) || exit 1
 
 usage() {
     cat <<'USAGE'
-Usage: ./bootstrap.sh [--dry-run | --check] [--interactive | --all | STEP ...]
+Usage: ./bootstrap.sh [--dry-run | --check] [--interactive | --all | --saved | STEP ...]
+       ./bootstrap.sh [--dry-run] (--restore RUN | --prune)
 No arguments preview saved steps (initially --config --zshrc). Explicit steps apply.
 
   --config               Link init.zsh and core modules, including NVM detection
@@ -18,6 +19,8 @@ No arguments preview saved steps (initially --config --zshrc). Explicit steps ap
   --autosuggestions      Reuse or download zsh-autosuggestions and link its module
   --syntax-highlighting  Reuse or download zsh-syntax-highlighting and link its module
 
+  --restore RUN          Restore the files recorded in a backup directory
+  --prune                Back up and remove broken module links to this checkout
   --saved                Repeat saved steps, including any selected downloads
   --all                  Select every step, including optional downloads
   --interactive          Prompt for each step, defaulting to no
@@ -32,7 +35,11 @@ MODE=apply
 SELECTED=
 interactive=no
 repeat_saved=no
-for option in "$@"; do
+recovery=
+run_name=
+while [[ $# -gt 0 ]]; do
+    option=$1
+    shift
     case "$option" in
         -h|--help) usage; exit 0 ;;
         --check|--dry-run)
@@ -41,6 +48,15 @@ for option in "$@"; do
                 exit 2
             fi
             if [[ $option == --check ]]; then MODE=check; else MODE=plan; fi ;;
+        --restore|--prune)
+            if [[ -n $recovery ]]; then usage >&2; exit 2; fi
+            recovery=prune_modules
+            if [[ $option == --restore ]]; then
+                if [[ $# == 0 ]]; then usage >&2; exit 2; fi
+                recovery=restore_snapshot
+                run_name=$1
+                shift
+            fi ;;
         --interactive) interactive=yes ;;
         --saved) repeat_saved=yes ;;
         --all|--config|--zshrc|--oh-my-zsh|--nvm|--vscode|--autosuggestions|--syntax-highlighting)
@@ -54,12 +70,20 @@ if [[ ${HOME:-} != /* || $HOME == */ || ! -d $HOME || -L $HOME ||
     printf '%s\n' 'Expected an absolute, existing HOME directory without a trailing slash.' >&2
     exit 1
 fi
-for file in lib/{common,backup,symlinks,download,selection}.sh steps/{config,zshrc,oh-my-zsh,nvm,vscode,plugins}.sh; do
+for file in lib/{common,backup,symlinks,download,selection,recovery}.sh steps/{config,zshrc,oh-my-zsh,nvm,vscode,plugins}.sh; do
     # shellcheck source=/dev/null
     source "$REPO/$file" || exit 1
 done
 trap cleanup_stage EXIT
 trap_signals
+if [[ -n $recovery ]]; then
+    if [[ $MODE == check || -n $SELECTED || $interactive == yes || $repeat_saved == yes ]]; then
+        fail "Recovery commands can be combined only with --dry-run."
+        exit 2
+    fi
+    run_recovery "$recovery" "$run_name"
+    exit $?
+fi
 
 # A fixed order also coalesces duplicate options. Activate the loader last.
 STEPS=(config oh-my-zsh nvm vscode autosuggestions syntax-highlighting zshrc)

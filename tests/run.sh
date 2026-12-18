@@ -10,5 +10,6 @@ for file in config/zsh/init.zsh config/zsh/local.zsh.example config/zsh/modules/
 done
 echo 'Passed Bash and Zsh syntax checks.'
 tests/bootstrap.sh
+tests/restore.sh
 tests/download.sh
 tests/runtime.sh

@@ -38,6 +38,8 @@ before enabling the loader. Skip any download steps you don't need.
 | `./bootstrap.sh --autosuggestions` | Reuse or install the plugin and enable its module. |
 | `./bootstrap.sh --syntax-highlighting` | Reuse or install the plugin and enable its module. |
 | `./bootstrap.sh --dry-run --all` | Preview every step, including downloads. |
+| `./bootstrap.sh --dry-run --restore RUN` | Preview restoring a backup by its directory name. |
+| `./bootstrap.sh --dry-run --prune` | Preview cleanup of broken links to deleted modules. |
 | `./bootstrap.sh --help` | List flags and defaults. |
 
 **Explicit step flags apply changes.** Use `--dry-run` with any selection

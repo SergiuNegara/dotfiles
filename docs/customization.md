@@ -100,7 +100,8 @@ Run the tests and repeat your chosen flags with `--dry-run`, then apply them
 to link any new files. If you move the checkout, preview
 `./bootstrap.sh --dry-run --saved` from the new location, then run
 `./bootstrap.sh --saved` to recreate the links. Broken links to removed modules are ignored.
-Inspect and remove them individually.
+Use [the cleanup preview](troubleshooting.md#clean-up-removed-modules) to
+identify obsolete links to this checkout.
 
 The pinned revisions in `steps/` apply only to fresh installations. Bootstrap
 never upgrades or resets an existing tool. Review upstream changes and update
