@@ -48,10 +48,13 @@ install_project() (
     if ! git -C "$stage/repo" cat-file -e "$revision^{commit}" 2>/dev/null; then
         git -C "$stage/repo" fetch --quiet origin "$revision" || return 1
     fi
-    # Checkout's --quiet does not reach the separate fetch for missing blobs.
-    if ! git -C "$stage/repo" -c promisor.quiet=true checkout --quiet --detach "$revision" ||
+    # Before Git 2.46, lazy fetches ignore promisor.quiet. Give checkout
+    # non-terminal stderr and replay diagnostics if verification fails.
+    if ! git -C "$stage/repo" -c promisor.quiet=true checkout --quiet --detach "$revision" \
+            2>"$stage/checkout.log" ||
        [[ $(git -C "$stage/repo" rev-parse HEAD) != "$revision" ]] ||
        [[ ! -f $stage/repo/$entry || ! -r $stage/repo/$entry ]]; then
+        if [[ -s $stage/checkout.log ]]; then cat "$stage/checkout.log" >&2; fi
         fail "Could not prepare the pinned revision of $project"
         return 1
     fi
