@@ -1,14 +1,17 @@
 #!/bin/bash
 # Exercise the linked modules without using the caller's startup files or tools.
 set -euo pipefail
+unset CDPATH
 
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 sandbox=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-runtime.XXXXXXXX")
 trap 'rm -rf "$sandbox"' EXIT
+sandbox=$(cd "$sandbox" && pwd -P)
 home="$sandbox/test home"
 config="$home/.config/zsh"
 modules="$config/modules"
 mkdir -p "$modules"
+cd "$home"
 ln -s "$root/config/zsh/init.zsh" "$config/init.zsh"
 for module in "$root"/config/zsh/modules/*.zsh; do
     ln -s "$module" "$modules/"
@@ -38,6 +41,8 @@ expect editor chosen "$EDITOR"
 expect 'no NVM' 0 "${+functions[nvm]}"
 expect 'core function' 1 "${+functions[mkcd]}"
 expect 'core alias' 1 "${+aliases[ll]}"
+mkcd 'nested dir/subdir' || exit 1
+expect 'mkcd' "$HOME/nested dir/subdir" "$PWD"
 ZSH
 
 # Numbered files can be added without changing init.zsh.
@@ -88,6 +93,16 @@ source "$init" || exit 1
 expect 'preloaded tools' '' "${calls[*]}"
 expect 'existing alias' 'ls -l' "$aliases[ll]"
 expect 'existing function' "$existing_mkcd" "$functions[mkcd]"
+ZSH
+
+# Relative paths in inherited variables must never load scripts from a checkout.
+mkdir -p relative/plugins/zsh-autosuggestions
+echo 'exit 55' > relative/nvm.sh
+echo 'exit 55' > relative/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+run_zsh -i <<'ZSH'
+NVM_DIR=relative ZSH_CUSTOM=relative
+source "$init" || exit 1
+expect 'relative tool paths ignored' 'suggest highlight' "${calls[*]}"
 ZSH
 
 printf '%s\n' 'Runtime tests passed.'
