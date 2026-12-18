@@ -2,13 +2,18 @@
 
 ## One Mac
 
-After `--config`, create a private override only if you don't already have one.
+After `--config`, create either or both optional files. The copy commands
+leave existing files alone. Both files are private to the machine.
 
 ```sh
+cp -n config/zsh/local.early.zsh.example "$HOME/.config/zsh/local.early.zsh"
 cp -n config/zsh/local.zsh.example "$HOME/.config/zsh/local.zsh"
 ```
 
-Edit `~/.config/zsh/local.zsh` in your preferred editor. For example, to use
+Use [local.early.zsh](../config/zsh/local.early.zsh.example) for settings
+the modules read during startup, such as `NVM_DIR` and `DOTFILES_NVM_MODE`.
+It runs after your framework but before module 00. Use `local.zsh` for
+overrides and helpers that depend on those modules. For example, to use
 a different editor and put a private tools directory first, use the following.
 
 ```zsh
@@ -19,7 +24,7 @@ if [[ -d "$HOME/bin" ]]; then
 fi
 ```
 
-This file is outside the checkout. Git also ignores `local.zsh`,
+These files live outside the checkout. Git also ignores `local.early.zsh`, `local.zsh`,
 `*.local.zsh` and common local environment files. Keep credentials and
 private machine details out of the repository, examples and tests.
 
@@ -63,7 +68,8 @@ module runs NVM's normal initialization instead of guessing another version.
 This fallback can take longer. The module does not install Node.
 
 To always load the full NVM shell integration immediately, set the following
-before the loader in `.zshrc`.
+in `~/.config/zsh/local.early.zsh`. Existing settings before the loader in
+`.zshrc` still work.
 
 ```zsh
 DOTFILES_NVM_MODE=eager
@@ -109,6 +115,7 @@ filenames in the C locale. Files run in the current shell.
 
 | Order | Module or file | Default behavior |
 | --- | --- | --- |
+| Before 00 | `local.early.zsh` | Read machine-specific initialization settings, if present. |
 | 10 | `environment` | Default `EDITOR` to `vi` and `VISUAL` to the editor when unset or empty. |
 | 20 | `path` | Deduplicate PATH, keeping first occurrences. Append existing `~/.local/bin` and Apple Silicon Homebrew bin and sbin directories. |
 | 30 | `aliases` | Add `ll` for `ls -lah` when the name is free. |
@@ -122,8 +129,7 @@ filenames in the C locale. Files run in the current shell.
 | 99 | `syntax-highlighting` | Load the optional plugin last in interactive shells. |
 
 Set framework choices such as `ZSH_THEME` and `plugins` before Oh My Zsh in
-`.zshrc`. Set variables used by earlier modules, such as `NVM_DIR`, before
-the loader. The late local override can change aliases, PATH and preferences
+`.zshrc`. Set variables used by earlier modules in `local.early.zsh`. The late local override can change aliases, PATH and preferences
 but cannot retroactively initialize an earlier tool. When Oh My Zsh already
 loads a plugin, its position is determined by Oh My Zsh.
 

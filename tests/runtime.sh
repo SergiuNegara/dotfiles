@@ -101,14 +101,17 @@ echo 'trace+=(suggest); calls+=(suggest); _zsh_autosuggest_start() { :; }' \
 echo 'trace+=(highlight); calls+=(highlight); _zsh_highlight() { :; }' \
     > "$plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
+# Early preferences must reach even module 00, and must apply before NVM.
+echo 'trace+=(early); DOTFILES_NVM_MODE=eager' > "$config/local.early.zsh"
+cat > "$modules/00-test.zsh" <<'ZSH'
+trace+=("00-${DOTFILES_NVM_MODE:-missing}")
+ZSH
 run_zsh -i <<'ZSH'
-# Use eager mode to observe the position of NVM in the module order.
-DOTFILES_NVM_MODE=eager
 # Test app discovery before any system Homebrew bin directory enters PATH.
 source "$HOME/.config/zsh/modules/60-vscode.zsh" || exit 1
 expect 'Code CLI' "$HOME/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" "$(command -v code)"
 source "$init" || exit 1
-expect order 'first second nvm last local suggest highlight' "${trace[*]}"
+expect order 'early 00-eager first second nvm last local suggest highlight' "${trace[*]}"
 expect override local "$EDITOR"
 expect 'local bin' "$HOME/.local/bin" "${path[(re)$HOME/.local/bin]}"
 expect NVM_DIR "$HOME/.nvm" "$NVM_DIR"
@@ -121,6 +124,7 @@ expect 'unique PATH' "$#unique_path" "$#path"
 expect 'load tools once' 'nvm suggest highlight' "${calls[*]}"
 ZSH
 
+rm "$config/local.early.zsh" "$modules/00-test.zsh"
 run_zsh -i <<'ZSH'
 alias ll='ls -l'
 mkcd() { :; }

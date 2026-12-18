@@ -22,7 +22,7 @@ print -l -- $path
 | Modules do not load | Confirm the [hook](installation.md#manual-hook) runs after Oh My Zsh, before any early `return`, in the active startup file. Check `ZDOTDIR` and the link to `init.zsh`. |
 | Bootstrap reports a conflict | Inspect the named path and its owner. Leave managed files and directories in place. Remove that step from your selection or use the approved manual hook. |
 | Duplicate or edited markers | Review the file in an editor. Keep a single intact block or keep your manual loader and omit `--zshrc`. |
-| NVM is missing | Check the absolute `NVM_DIR` and readable `nvm.sh` before the loader. Enable `--config` for detection. The `--nvm` step installs NVM separately. |
+| NVM is missing | Check the absolute `NVM_DIR` in `local.early.zsh` and the readable `nvm.sh`. Enable `--config` for detection. The `--nvm` step installs NVM separately. |
 | A script cannot find Node | Compare `nvm version default` with `/bin/sh -c 'node --version'`. Check that the version is installed and the script inherits the shell's PATH. See [Node startup](customization.md#node-startup). |
 | `code` is missing | Verify the app location and the `60-vscode.zsh` link. A CLI already on PATH takes precedence. |
 | Plugin is missing | Confirm you selected its step, the matching module is linked and the shell is interactive. A plugin already loaded by Oh My Zsh is left alone. |

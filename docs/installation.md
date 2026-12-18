@@ -114,8 +114,10 @@ runs the upstream installers. An existing readable installation is reused
 at its current revision. A partial installation is left for you to inspect.
 
 - `ZSH` and `NVM_DIR` can select other absolute paths. Export the variables in
-  the environment running the bootstrap and set them **before** the shell
-  hook. New installs must be under your home. `--nvm` does not install Node
+  the environment running the bootstrap. For shell startup, set `ZSH` before
+  Oh My Zsh and `NVM_DIR` in `~/.config/zsh/local.early.zsh`. The bootstrap
+  never sources either override file. New installs must be under your home.
+  `--nvm` does not install Node
   versions. See the [NVM usage guide](https://github.com/nvm-sh/nvm#usage).
 - Each plugin is looked up in the Oh My Zsh custom plugins directory,
   the location above, `/opt/homebrew/share` and `/usr/local/share`, in that

@@ -52,10 +52,10 @@ supply explicit flags for a narrower check. Neither mode writes or downloads.
 
 - `bootstrap.sh` selects and validates steps. `lib/` handles file operations
   and Git downloads. `steps/` contains each installer.
-- `config/zsh/init.zsh` loads linked modules in filename order, then your
-  local overrides, then the late modules for interactive plugins.
-- `~/.config/zsh/local.zsh` belongs to the machine. The installer never
-  replaces it. See the [commented example](config/zsh/local.zsh.example) and
+- `config/zsh/init.zsh` reads [local.early.zsh](config/zsh/local.early.zsh.example)
+  before the numbered modules, then `local.zsh` before the late plugins.
+- Both optional files live in `~/.config/zsh/`. The installer never
+  replaces them. See the [commented example](config/zsh/local.zsh.example) and
   [PATH precedence options](docs/customization.md#path-precedence).
   [History, completion, pnpm and project Node switching](docs/customization.md#optional-shell-features)
   can be enabled independently.

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 for file in bootstrap.sh lib/*.sh steps/*.sh tests/*.sh; do
     /bin/bash -n "$file"
 done
-for file in config/zsh/init.zsh config/zsh/local.zsh.example config/zsh/modules/*.zsh; do
+for file in config/zsh/init.zsh config/zsh/*.zsh.example config/zsh/modules/*.zsh; do
     /bin/zsh -dfn "$file"
 done
 echo 'Passed Bash and Zsh syntax checks.'

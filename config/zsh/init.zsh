@@ -6,6 +6,7 @@
   local root="$HOME/.config/zsh"
   # N permits empty groups. The - modifier follows links to regular files.
   typeset -ga _dotfiles_files=(
+    "$root/local.early.zsh"
     "$root"/modules/[0-8][0-9]-*.zsh(N-.)
     "$root/local.zsh"
     "$root"/modules/9[0-9]-*.zsh(N-.)

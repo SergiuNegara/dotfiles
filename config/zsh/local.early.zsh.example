@@ -1,0 +1,9 @@
+# Copy to ~/.config/zsh/local.early.zsh for settings needed before module 00.
+# This runs after any framework setup in .zshrc. The installer never reads it.
+#
+# Optional custom NVM location (an absolute path).
+# export NVM_DIR="$HOME/.nvm"
+#
+# By default Node is available immediately and NVM loads on demand.
+# Uncomment to let NVM handle the whole startup instead.
+# DOTFILES_NVM_MODE=eager

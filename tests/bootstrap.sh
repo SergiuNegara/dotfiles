@@ -116,6 +116,7 @@ printf '%s' 'source "$HOME/.oh-my-zsh/oh-my-zsh.sh"' >> template
 cp template "$home/.zshrc"
 printf 'original\n' > "$config/init.zsh"
 printf 'export EDITOR=local\n' > "$config/local.zsh"
+echo 'export EDITOR=early' > "$config/local.early.zsh"
 touch "$config/unrelated"
 ln -s ../missing "$modules/20-path.zsh"
 ln -s "$sandbox/untouched" "$modules/30-aliases.zsh"
@@ -148,6 +149,7 @@ run --check --all
 run --check
 grep -q -- '--syntax-highlighting' log
 cmp installed "$home/.zshrc"
+[[ $(cat "$config/local.early.zsh") == 'export EDITOR=early' ]]
 set -- "$backup_root"/*
 [[ $# == 1 && -f $1/manifest ]]
 backup=$1
